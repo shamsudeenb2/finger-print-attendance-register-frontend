@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String       @id @default(cuid())
+  name                String
+  email               String       @unique
+  password            String
+  role                String
+  department          String?
+  employeeId          String?      @unique
+  phone               String?
+  fingerprintTemplate String?
+  attendances         Attendance[] @relation("UserAttendances")
+
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+model Attendance {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation("UserAttendances", fields: [userId], references: [id])
+  timestamp   DateTime  @default(now())
+  method      String    // "fingerprint" or "qrcode"
+  type        String    // "check-in" or "check-out"
+  status      String    // "present", "late", "early", etc.
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
